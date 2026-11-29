@@ -9,6 +9,7 @@ export PYTHONPATH="$PWD/.cache/pylib_tgb${PYTHONPATH:+:$PYTHONPATH}" OMP_NUM_THR
 TGB_ROOT="${TGB_ROOT:-$(python -c "import os, tgb.utils.info as i; print(os.path.relpath('$PWD/data/tgb/root', i.PROJ_DIR))")}"
 mkdir -p experiments/results/tgb
 
+python -c "import sys; from tgb.nodeproppred.dataset import NodePropPredDataset as D; D(name=sys.argv[1], root=sys.argv[2])" tgbn-genre "$TGB_ROOT"   # download and preprocess the dataset through py-tgb (once)
 python experiments/tgb/race_affinity_v3_1.py --tag tgbn-genre_s0 --dataset tgbn-genre --epochs 4 --hidden 32 --lr 0.003 --chunk-users 1024 --seed 0 --edge-weight feat --extra-clocks v3 --late-clamp off --score-test --root "$TGB_ROOT"
 python experiments/tgb/race_affinity_v3_1.py --tag tgbn-genre_s1 --dataset tgbn-genre --epochs 4 --hidden 32 --lr 0.003 --chunk-users 1024 --seed 1 --edge-weight feat --extra-clocks v3 --late-clamp off --score-test --root "$TGB_ROOT"
 python experiments/tgb/race_affinity_v3_1.py --tag tgbn-genre_s2 --dataset tgbn-genre --epochs 4 --hidden 32 --lr 0.003 --chunk-users 1024 --seed 2 --edge-weight feat --extra-clocks v3 --late-clamp off --score-test --root "$TGB_ROOT"

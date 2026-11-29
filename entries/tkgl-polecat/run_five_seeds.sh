@@ -9,6 +9,7 @@ export PYTHONPATH="$PWD/.cache/pylib_tgb${PYTHONPATH:+:$PYTHONPATH}" OMP_NUM_THR
 TGB_ROOT="${TGB_ROOT:-$(python -c "import os, tgb.utils.info as i; print(os.path.relpath('$PWD/data/tgb/root', i.PROJ_DIR))")}"
 mkdir -p experiments/results/tgb
 
+python -c "import sys; from tgb.linkproppred.dataset import LinkPropPredDataset as D; D(name=sys.argv[1], root=sys.argv[2])" tkgl-polecat "$TGB_ROOT"   # download and preprocess the dataset through py-tgb (once)
 python experiments/tgb/race_tkg_path_v1.py --tag tkgl-polecat_s0 --dataset tkgl-polecat --root "$TGB_ROOT" --seed 0 --epochs 2 --window-rec 365 --window-tr 30 --window-trans 30 --window-pop 30 --path-window 30 --hidden 64 --score-test
 python experiments/tgb/race_tkg_path_v1.py --tag tkgl-polecat_s1 --dataset tkgl-polecat --root "$TGB_ROOT" --seed 1 --epochs 2 --window-rec 365 --window-tr 30 --window-trans 30 --window-pop 30 --path-window 30 --hidden 64 --score-test
 python experiments/tgb/race_tkg_path_v1.py --tag tkgl-polecat_s2 --dataset tkgl-polecat --root "$TGB_ROOT" --seed 2 --epochs 2 --window-rec 365 --window-tr 30 --window-trans 30 --window-pop 30 --path-window 30 --hidden 64 --score-test

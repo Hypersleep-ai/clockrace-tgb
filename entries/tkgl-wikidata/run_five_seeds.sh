@@ -9,6 +9,7 @@ export PYTHONPATH="$PWD/.cache/pylib_tgb${PYTHONPATH:+:$PYTHONPATH}" OMP_NUM_THR
 TGB_ROOT="${TGB_ROOT:-$(python -c "import os, tgb.utils.info as i; print(os.path.relpath('$PWD/data/tgb/root', i.PROJ_DIR))")}"
 mkdir -p experiments/results/tgb
 
+python -c "import sys; from tgb.linkproppred.dataset import LinkPropPredDataset as D; D(name=sys.argv[1], root=sys.argv[2])" tkgl-wikidata "$TGB_ROOT"   # download and preprocess the dataset through py-tgb (once)
 python experiments/tgb/tkg_ns_stream.py --split val   # validation negatives into the memory-mapped store (once)
 python experiments/tgb/race_tkg_wd_v2.py --tag tkgl-wikidata_s0 --hidden 64 --k 32 --train-from 1950 --gpu-mem-frac 0.12 --score-test --lr-decay cos
 python experiments/tgb/race_tkg_wd_v2.py --tag tkgl-wikidata_s1 --seed 1 --hidden 64 --k 32 --train-from 1950 --gpu-mem-frac 0.12 --score-test --lr-decay cos

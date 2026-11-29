@@ -12,3 +12,12 @@ certifi==2026.10.18
 charset-normalizer==3.5.2
 idna==3.20
 urllib3==2.8.0
+# py-tgb's own dependencies at the recorded versions: pip --target installs every dependency into the target, which the
+# drivers put ahead of the virtual environment on sys.path, so numpy is pinned here to the 2.5.4 of requirements.txt
+numpy==2.5.4
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+cloudpickle==3.1.2
+narwhals==2.28.0
+threadpoolctl==3.8.0

@@ -87,17 +87,23 @@ interaction is admitted.
 
 ## Environment
 
-- Python 3.14.4, PyTorch 2.15.0 and NumPy 2.5.4 (`requirements.txt`); py-tgb 2.3.0 and its dependencies installed into
-  the package: `python -m pip install --target src/.cache/pylib_tgb -r requirements-tgb.txt`. The drivers put
-  `src/.cache/pylib_tgb` first on `sys.path`.
+- Python 3.14.4 with PyTorch 2.15.0 and NumPy 2.5.4 (`requirements.txt`), and py-tgb 2.3.0 with its dependencies at the
+  versions of the recorded runs (`requirements-tgb.txt`), installed into the package, which the drivers put first on
+  `sys.path`:
+
+  ```sh
+  python3.14 -m venv .venv && . .venv/bin/activate
+  python -m pip install -r requirements.txt
+  python -m pip install --target src/.cache/pylib_tgb -r requirements-tgb.txt
+  ```
 - CPU only, one thread per run, except tkgl-wikidata (one NVIDIA RTX PRO 6000 Blackwell GPU, two CPU threads). The
   entries ran on AMD Ryzen 9 7950X3D, Intel Core i5-4690 and Intel Core Ultra 7 265 hosts.
 - Peak resident memory per run, where recorded: from 3.2 GiB (tgbl-review-v2) to 27.3 GiB (tkgl-icews); see `RESULTS.md`.
 
 ## Running
 
-`sh entries/<dataset>/run_five_seeds.sh` downloads the dataset through py-tgb on first use (into
-`src/data/tgb/root/`) and runs the five seeds. tkgl-wikidata first converts the official validation negatives
+With the environment active, `sh entries/<dataset>/run_five_seeds.sh` first has py-tgb download and preprocess the
+dataset (once, into `src/data/tgb/root/`), then runs the five seeds. tkgl-wikidata first converts the official validation negatives
 into a memory-mapped store (`experiments/tgb/tkg_ns_stream.py --split val`, included in its script); its first seed
 converts the test negatives. Its script caps PyTorch at `--gpu-mem-frac 0.12` of the card, about 11.5 GB on the 96 GB
 card used (a run peaks at 10.8 GB); on a smaller card raise the fraction so that the cap stays at least 11.5 GB, for

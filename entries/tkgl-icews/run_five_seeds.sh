@@ -9,6 +9,7 @@ export PYTHONPATH="$PWD/.cache/pylib_tgb${PYTHONPATH:+:$PYTHONPATH}" OMP_NUM_THR
 TGB_ROOT="${TGB_ROOT:-$(python -c "import os, tgb.utils.info as i; print(os.path.relpath('$PWD/data/tgb/root', i.PROJ_DIR))")}"
 mkdir -p experiments/results/tgb
 
+python -c "import sys; from tgb.linkproppred.dataset import LinkPropPredDataset as D; D(name=sys.argv[1], root=sys.argv[2])" tkgl-icews "$TGB_ROOT"   # download and preprocess the dataset through py-tgb (once)
 python experiments/tgb/race_tkg_v2.py --tag tkgl-icews_s0 --dataset tkgl-icews --epochs 2 --seed 0 --score-test --window-rec 365 --window-tr 30 --window-trans 30 --window-pop 30 --root "$TGB_ROOT"
 python experiments/tgb/race_tkg_v2.py --tag tkgl-icews_s1 --dataset tkgl-icews --epochs 2 --seed 1 --score-test --window-rec 365 --window-tr 30 --window-trans 30 --window-pop 30 --root "$TGB_ROOT"
 python experiments/tgb/race_tkg_v2.py --tag tkgl-icews_s2 --dataset tkgl-icews --epochs 2 --seed 2 --score-test --window-rec 365 --window-tr 30 --window-trans 30 --window-pop 30 --root "$TGB_ROOT"

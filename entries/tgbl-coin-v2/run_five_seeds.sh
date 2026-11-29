@@ -9,6 +9,7 @@ export PYTHONPATH="$PWD/.cache/pylib_tgb${PYTHONPATH:+:$PYTHONPATH}" OMP_NUM_THR
 TGB_ROOT="${TGB_ROOT:-$(python -c "import os, tgb.utils.info as i; print(os.path.relpath('$PWD/data/tgb/root', i.PROJ_DIR))")}"
 mkdir -p experiments/results/tgb
 
+python -c "import sys; from tgb.linkproppred.dataset import LinkPropPredDataset as D; D(name=sys.argv[1], root=sys.argv[2])" tgbl-coin "$TGB_ROOT"   # download and preprocess the dataset through py-tgb (once)
 python experiments/tgb/race_link_coin_v4.py --tag tgbl-coin-v2_s0 --seed 0 --score-test --epochs 2 --paths 3 --transitions --flow --amounts --novelty --root "$TGB_ROOT"
 python experiments/tgb/race_link_coin_v4.py --tag tgbl-coin-v2_s1 --seed 1 --score-test --epochs 2 --paths 3 --transitions --flow --amounts --novelty --root "$TGB_ROOT"
 python experiments/tgb/race_link_coin_v4.py --tag tgbl-coin-v2_s2 --seed 2 --score-test --epochs 2 --paths 3 --transitions --flow --amounts --novelty --root "$TGB_ROOT"

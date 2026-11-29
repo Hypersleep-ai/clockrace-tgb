@@ -9,6 +9,7 @@ export PYTHONPATH="$PWD/.cache/pylib_tgb${PYTHONPATH:+:$PYTHONPATH}" OMP_NUM_THR
 TGB_ROOT="${TGB_ROOT:-$(python -c "import os, tgb.utils.info as i; print(os.path.relpath('$PWD/data/tgb/root', i.PROJ_DIR))")}"
 mkdir -p experiments/results/tgb
 
+python -c "import sys; from tgb.nodeproppred.dataset import NodePropPredDataset as D; D(name=sys.argv[1], root=sys.argv[2])" tgbn-trade "$TGB_ROOT"   # download and preprocess the dataset through py-tgb (once)
 python experiments/tgb/race_affinity.py --tag tgbn-trade_s0 --seed 0 --score-test --root "$TGB_ROOT"
 python experiments/tgb/race_affinity.py --tag tgbn-trade_s1 --seed 1 --score-test --root "$TGB_ROOT"
 python experiments/tgb/race_affinity.py --tag tgbn-trade_s2 --seed 2 --score-test --root "$TGB_ROOT"
