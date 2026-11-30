@@ -102,8 +102,9 @@ interaction is admitted.
 
 ## Running
 
-With the environment active, `sh entries/<dataset>/run_five_seeds.sh` first has py-tgb download and preprocess the
-dataset (once, into `src/data/tgb/root/`), then runs the five seeds. tkgl-wikidata first converts the official validation negatives
+With the environment active, `sh entries/<dataset>/run_five_seeds.sh` first has py-tgb download the dataset (once, into
+`src/data/tgb/root/`), then runs the five seeds. The link and knowledge-graph scripts also preprocess it there; the
+node-affinity drivers preprocess it themselves with sparse labels. tkgl-wikidata first converts the official validation negatives
 into a memory-mapped store (`experiments/tgb/tkg_ns_stream.py --split val`, included in its script); its first seed
 converts the test negatives. Its script caps PyTorch at `--gpu-mem-frac 0.12` of the card, about 11.5 GB on the 96 GB
 card used (a run peaks at 10.8 GB); on a smaller card raise the fraction so that the cap stays at least 11.5 GB, for
