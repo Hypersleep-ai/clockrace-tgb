@@ -1,10 +1,65 @@
-# ClockRace: reproduction code for fourteen Temporal Graph Benchmark entries
+# ClockRace on the Temporal Graph Benchmark
 
-This repository reproduces our entries on fourteen datasets of the Temporal Graph Benchmark (TGB and TGB 2.0). Each
-directory under `entries/` runs the five seeds of one submitted entry with its exact settings and lists every seed's
-validation and test score.
+As of 17 December 2026, TGB listed 13 ClockRace entries across its [link](https://tgb.complexdatalab.com/docs/leader_linkprop/),
+[heterogeneous](https://tgb.complexdatalab.com/docs/leader_thg/), [node](https://tgb.complexdatalab.com/docs/leader_nodeprop/)
+and [knowledge graph](https://tgb.complexdatalab.com/docs/leader_tkg/) tables. The seven link and heterogeneous
+entries use **per-timestamp** feedback. The original 14 reproduction packages remain available under `entries/`.
+We withdrew tkgl-polecat because an earlier test analysis influenced its design.
 
-## Results
+## Delayed feedback
+
+How much does waiting for 200 events change the score? Wiki and GitHub saw the largest drops.
+On Review the score barely changed. For each dataset we kept all five submitted checkpoints fixed. The table
+compares **validation** mean reciprocal rank (MRR) on the same questions and candidates. Higher is better.
+[Download the paired scores, sample deviations and counts](validation-timing.csv). Changes use unrounded scores.
+
+| Dataset | Per timestamp | Batch of 200 | Change |
+| --- | ---: | ---: | ---: |
+| tgbl-wiki-v2 | 0.851803 | 0.774553 | -0.077250 |
+| tgbl-review-v2 | 0.488254 | 0.488250 | -0.000004 |
+| thgl-github | 0.755788 | 0.714915 | -0.040873 |
+| tgbl-coin-v2 | 0.853564 | 0.850391 | -0.003173 |
+| thgl-forum | 0.816680 | 0.816114 | -0.000566 |
+| thgl-myket | 0.916591 | 0.916670 | +0.000078 |
+| tgbl-flight-v2 | 0.914703 | 0.914703 | <0.000001 gain |
+
+In both columns, only events with a strictly earlier timestamp are visible. With batches, an event must also
+belong to an earlier batch. We group consecutive edges in file order from the first row of the evaluated split
+and retain the earlier history. If edges 200 and 201 have the same timestamp, 201 cannot use 200.
+The delay hid at least one earlier edge on 99.48% of Wiki queries and 3.81% of Review queries.
+
+### Reproduce the comparison
+
+Follow the [environment setup](#environment) first. On a clean copy, this command downloads the official data,
+runs the five original training recipes with per-timestamp validation, then replays the selected checkpoints
+in batches of 200. It skips test scoring.
+
+```sh
+python timing.py tgbl-wiki-v2 --fit
+```
+
+Substitute any dataset in the table. With the five checkpoints already in `src/experiments/results/tgb/`,
+omit `--fit`. The original per-timestamp validation scores are in the five JSON files there, under
+`best_val_mrr` on Wiki and `val_mrr` elsewhere. The replay prints the five delayed scores, mean and sample
+standard deviation. Training on a different machine can change the selected checkpoint.
+
+Even with fixed checkpoints, scores can differ slightly across machines. We checked Wiki and Review.
+On one machine, this replay and our research code agreed on every rank across all ten runs. Compared
+with the original runs on another machine, the largest difference in any run was about 0.000000114 MRR.
+Both five-run means agree to the six decimals shown above.
+
+For a separate evaluation with the same weights, an organiser can explicitly select the test split.
+Batch numbering restarts at its first edge. Training and validation history remain available and ties
+stay hidden. We used validation alone for the timing comparison above.
+
+```sh
+python timing.py tgbl-wiki-v2 --split test
+```
+
+Use `--data PATH` for a custom data directory containing `tgbl_wiki/` and similar subdirectories.
+Run `python -m unittest test_timing` to check the history boundaries for all seven entries without data.
+
+## Original results
 
 Five seeds per dataset, each trained from scratch: mean ± unbiased standard deviation (torch.std); higher is better.
 The reference column is the best published test score on the live leaderboard, read on 24 November 2026.
@@ -62,8 +117,7 @@ interaction is admitted.
   tgbl-coin-v2 and tgbl-flight-v2 the chronologically corrected releases).
 - Each query reads only interactions strictly earlier than its timestamp (ties excluded); validation and test interactions enter the records after the queries they answer are scored, never the weights; validation selects the epoch and the configuration. Index arrays are allocated over every node ID of the dataset.
 - Node affinity: per-node period or streaming state is read at a label time only from interactions before that label time; a label time's labels are revealed to the state after its predictions are scored; gradient steps use TRAIN label times only; validation selects the epoch. Array sizes and the class list come from the dataset metadata.
-- **Labels on tgbn-genre, tgbn-reddit and tgbn-token.** The scores use TGB's official evaluation loop, as every
-  leaderboard entry does. That loop returns each label to the model right after scoring it, and Wang et al.
+- **Labels on tgbn-genre, tgbn-reddit and tgbn-token.** The scores use TGB's official evaluation loop. That loop returns each label to the model right after scoring it, and Wang et al.
   (arXiv:2611.30289) show that these labels summarise a day about five days after their timestamp, so a model that
   reads past labels receives them early. Our models for these three datasets read the returned labels, as the
   persistent-forecast and moving-average baselines do. The tgbn-trade model predicts each year from the edges of
@@ -72,7 +126,7 @@ interaction is admitted.
 - tgbl-wiki-v2 allocates its source and destination index over every node ID of the dataset and the official
   validation negatives (whose union is all 1,000 destinations); the model has no source identity parameters and a learned
   bias per destination.
-- Model selection uses validation only. Each seed's test score is read once, with its best validation checkpoint.
+- We selected each checkpoint on validation. The figures below describe earlier test use and additional evaluations.
 - **Seeds.** Seeds 0 to 4, as the TGB rules ask. On tgbl-wiki-v2 and tgbn-trade, seeds 3 and 4 were run after the test
   scores of seeds 0 to 2 were known, with the configuration frozen; all five are reported.
 - **Earlier entries.** On tgbn-genre, tgbn-reddit and tkgl-polecat, an earlier configuration was scored on test (five seeds:
