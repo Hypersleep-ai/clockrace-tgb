@@ -6,6 +6,22 @@ and [knowledge graph](https://tgb.complexdatalab.com/docs/leader_tkg/) tables. T
 entries use **per-timestamp** feedback. The original 14 reproduction packages remain available under `entries/`.
 We withdrew tkgl-polecat because an earlier test analysis influenced its design.
 
+## ClockRace 2
+
+The [new results](clockrace2/REPORT.md) use a stronger predictor with feedback in blocks of
+200 events. Every prediction also excludes events at its own timestamp. The table shows our
+five-run mean test MRR against our original per-timestamp models. Higher is better.
+
+| Dataset | Original | ClockRace 2 | Change |
+| --- | ---: | ---: | ---: |
+| tgbl-flight-v2 | 0.908546 | **0.916030** | +0.007484 |
+| thgl-forum | 0.816212 | **0.907705** | +0.091493 |
+| tgbl-review-v2 | 0.539838 | **0.562348** | +0.022510 |
+| thgl-myket | 0.915793 | **0.955188** | +0.039396 |
+
+[Run the models](clockrace2/README.md) with the [released weights](https://github.com/Hypersleep-ai/clockrace-tgb/releases/tag/clockrace2-200-v1).
+For the effect of waiting alone, see the paired validation results below.
+
 ## Delayed feedback
 
 How much does waiting for 200 events change the score? Wiki and GitHub saw the largest drops.
